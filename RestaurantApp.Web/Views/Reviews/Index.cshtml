@@ -1,0 +1,99 @@
+﻿@model RestaurantApp.Web.Models.ReviewsPageViewModel
+
+@{
+    ViewData["Title"] = "Recenze zákazníků";
+}
+
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <h2>Recenze restaurace</h2>
+    @if (Model.Reviews.Any())
+    {
+        <span class="badge bg-warning text-dark fs-5">
+            Průměrné hodnocení: @Model.AverageRating / 5 ★ (@Model.Reviews.Count())
+        </span>
+    }
+</div>
+
+@if (TempData["SuccessMessage"] != null)
+{
+    <div class="alert alert-success">@TempData["SuccessMessage"]</div>
+}
+
+<div class="row">
+    <div class="col-md-5 mb-4">
+        <div class="card shadow-sm">
+            <div class="card-header bg-primary text-white">
+                <h5 class="mb-0">Napsat recenzi</h5>
+            </div>
+            <div class="card-body">
+                @if (User.Identity?.IsAuthenticated == true)
+                {
+                    <form asp-action="Create" method="post">
+                        <div class="mb-3">
+                            <label asp-for="NewReview.ReviewerName" class="form-label">Vaše jméno</label>
+                            <input asp-for="NewReview.ReviewerName" class="form-control" />
+                            <span asp-validation-for="NewReview.ReviewerName" class="text-danger"></span>
+                        </div>
+
+                        <div class="mb-3">
+                            <label asp-for="NewReview.Rating" class="form-label">Hodnocení (1–5)</label>
+                            <select asp-for="NewReview.Rating" class="form-select">
+                                <option value="5">★★★★★ (5 – Výborné)</option>
+                                <option value="4">★★★★☆ (4 – Velmi dobré)</option>
+                                <option value="3">★★★☆☆ (3 – Průměrné)</option>
+                                <option value="2">★★☆☆☆ (2 – Slabší)</option>
+                                <option value="1">★☆☆☆☆ (1 – Nespokojenost)</option>
+                            </select>
+                            <span asp-validation-for="NewReview.Rating" class="text-danger"></span>
+                        </div>
+
+                        <div class="mb-3">
+                            <label asp-for="NewReview.Comment" class="form-label">Komentář (volitelné)</label>
+                            <textarea asp-for="NewReview.Comment" rows="3" class="form-control"></textarea>
+                            <span asp-validation-for="NewReview.Comment" class="text-danger"></span>
+                        </div>
+
+                        <button type="submit" class="btn btn-success w-100">Odeslat recenzi</button>
+                    </form>
+                }
+                else
+                {
+                    <p class="mb-2">Pro přidání vlastní recenze se prosím nejprve přihlaste.</p>
+                    <a asp-controller="Account" asp-action="Login" class="btn btn-outline-primary">Přihlásit se</a>
+                }
+            </div>
+        </div>
+    </div>
+
+    <div class="col-md-7">
+        @if (!Model.Reviews.Any())
+        {
+            <div class="alert alert-info">Zatím zde nejsou žádné recenze. Buďte první!</div>
+        }
+        else
+        {
+            @foreach (var review in Model.Reviews)
+            {
+                <div class="card mb-3 shadow-sm">
+                    <div class="card-body">
+                        <div class="d-flex justify-content-between">
+                            <h5 class="card-title mb-1">@review.ReviewerName</h5>
+                            <span class="text-warning fw-bold">
+                                @(new string('★', review.Rating))@(new string('☆', 5 - review.Rating))
+                            </span>
+                        </div>
+                        <small class="text-muted d-block mb-2">@review.CreatedAt.ToString("dd.MM.yyyy HH:mm")</small>
+                        @if (!string.IsNullOrWhiteSpace(review.Comment))
+                        {
+                            <p class="card-text mb-0">@review.Comment</p>
+                        }
+                    </div>
+                </div>
+            }
+        }
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

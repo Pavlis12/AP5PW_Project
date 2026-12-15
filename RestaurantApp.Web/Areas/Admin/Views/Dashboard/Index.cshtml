@@ -47,4 +47,24 @@
             </div>
         </div>
     </div>
+    <div class="col-md-6">
+        <div class="card h-100 shadow-sm">
+            <div class="card-body d-flex flex-column">
+                <h5 class="card-title">Rezervace stolů</h5>
+                <p class="card-text text-muted">Přehled všech rezervací hostů, úprava termínů, stolů a rušení rezervací.</p>
+                <a asp-area="Admin" asp-controller="Reservations" asp-action="Index" class="btn btn-primary mt-auto">Spravovat rezervace</a>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-md-6">
+        <div class="card h-100 shadow-sm">
+            <div class="card-body d-flex flex-column">
+                <h5 class="card-title">Recenze zákazníků</h5>
+                <p class="card-text text-muted">Moderace hodnocení a komentářů návštěvníků restaurace.</p>
+                <a asp-area="Admin" asp-controller="Reviews" asp-action="Index" class="btn btn-primary mt-auto">Spravovat recenze</a>
+            </div>
+        </div>
+    </div>
+
 </div>

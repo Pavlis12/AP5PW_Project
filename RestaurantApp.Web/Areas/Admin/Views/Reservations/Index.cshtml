@@ -1,0 +1,80 @@
+﻿@model IEnumerable<RestaurantApp.Application.DTOs.ReservationDto>
+
+@{
+    ViewData["Title"] = "Správa rezervací";
+}
+
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <h2>Správa rezervací</h2>
+    <a asp-area="Admin" asp-controller="Dashboard" asp-action="Index" class="btn btn-secondary">Zpět na přehled</a>
+</div>
+
+@if (TempData["SuccessMessage"] != null)
+{
+    <div class="alert alert-success">@TempData["SuccessMessage"]</div>
+}
+
+@if (!Model.Any())
+{
+    <div class="alert alert-info">V systému zatím nejsou žádné rezervace.</div>
+}
+else
+{
+    <div class="table-responsive">
+        <table class="table table-striped align-middle">
+            <thead>
+                <tr>
+                    <th>Datum a čas</th>
+                    <th>Zákazník</th>
+                    <th>Kontakt</th>
+                    <th>Stůl</th>
+                    <th>Osob</th>
+                    <th>Předobjednávka</th>
+                    <th>Poznámka</th>
+                    <th class="text-end">Akce</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var item in Model)
+                {
+                    <tr>
+                        <td>@item.ReservationTime.ToString("dd.MM.yyyy HH:mm")</td>
+                        <td>@item.CustomerName</td>
+                        <td>
+                            <div>@item.CustomerEmail</div>
+                            @if (!string.IsNullOrWhiteSpace(item.CustomerPhone))
+                            {
+                                <small class="text-muted">@item.CustomerPhone</small>
+                            }
+                        </td>
+                        <td>Stůl č. @item.TableNumber</td>
+                        <td>@item.NumberOfPeople</td>
+                        <td>
+                            @if (item.PreorderedMeals.Any())
+                            {
+                                <ul class="mb-0 ps-3">
+                                    @foreach (var meal in item.PreorderedMeals)
+                                    {
+                                        <li>@meal</li>
+                                    }
+                                </ul>
+                            }
+                            else
+                            {
+                                <span class="text-muted">—</span>
+                            }
+                        </td>
+                        <td>@(string.IsNullOrWhiteSpace(item.Note) ? "—" : item.Note)</td>
+                        <td class="text-end text-nowrap">
+                            <a asp-action="Edit" asp-route-id="@item.Id" class="btn btn-sm btn-warning">Upravit</a>
+                            <form asp-action="Delete" asp-route-id="@item.Id" method="post" class="d-inline"
+                                  onsubmit="return confirm('Opravdu chcete tuto rezervaci smazat?');">
+                                <button type="submit" class="btn btn-sm btn-danger">Smazat</button>
+                            </form>
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+}

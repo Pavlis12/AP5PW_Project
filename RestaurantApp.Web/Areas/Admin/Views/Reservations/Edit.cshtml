@@ -1,0 +1,68 @@
+﻿@model RestaurantApp.Application.DTOs.UpdateReservationDto
+
+@{
+    ViewData["Title"] = "Upravit rezervaci";
+}
+
+<h2>Upravit rezervaci #@Model.Id</h2>
+<hr />
+
+<form asp-action="Edit" method="post">
+    <input type="hidden" asp-for="Id" />
+    <div asp-validation-summary="ModelOnly" class="text-danger mb-3"></div>
+
+    <div class="row">
+        <div class="col-md-6">
+            <div class="mb-3">
+                <label asp-for="CustomerName" class="form-label">Jméno zákazníka</label>
+                <input asp-for="CustomerName" class="form-control" />
+                <span asp-validation-for="CustomerName" class="text-danger"></span>
+            </div>
+
+            <div class="mb-3">
+                <label asp-for="CustomerEmail" class="form-label">E-mail</label>
+                <input asp-for="CustomerEmail" class="form-control" />
+                <span asp-validation-for="CustomerEmail" class="text-danger"></span>
+            </div>
+
+            <div class="mb-3">
+                <label asp-for="CustomerPhone" class="form-label">Telefon</label>
+                <input asp-for="CustomerPhone" class="form-control" />
+                <span asp-validation-for="CustomerPhone" class="text-danger"></span>
+            </div>
+        </div>
+
+        <div class="col-md-6">
+            <div class="mb-3">
+                <label asp-for="ReservationTime" class="form-label">Datum a čas</label>
+                <input asp-for="ReservationTime" type="datetime-local" asp-format="{0:yyyy-MM-ddTHH:mm}" class="form-control" />
+                <span asp-validation-for="ReservationTime" class="text-danger"></span>
+            </div>
+
+            <div class="mb-3">
+                <label asp-for="NumberOfPeople" class="form-label">Počet osob</label>
+                <input asp-for="NumberOfPeople" type="number" min="1" max="20" class="form-control" />
+                <span asp-validation-for="NumberOfPeople" class="text-danger"></span>
+            </div>
+
+            <div class="mb-3">
+                <label asp-for="RestaurantTableId" class="form-label">Stůl</label>
+                <select asp-for="RestaurantTableId" asp-items="ViewBag.Tables" class="form-select"></select>
+                <span asp-validation-for="RestaurantTableId" class="text-danger"></span>
+            </div>
+        </div>
+    </div>
+
+    <div class="mb-3">
+        <label asp-for="Note" class="form-label">Poznámka</label>
+        <textarea asp-for="Note" rows="2" class="form-control"></textarea>
+        <span asp-validation-for="Note" class="text-danger"></span>
+    </div>
+
+    <button type="submit" class="btn btn-primary">Uložit změny</button>
+    <a asp-action="Index" class="btn btn-secondary">Zrušit</a>
+</form>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

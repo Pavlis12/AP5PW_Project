@@ -1,0 +1,56 @@
+﻿@model IEnumerable<RestaurantApp.Application.DTOs.ReviewDto>
+
+@{
+    ViewData["Title"] = "Správa recenzí";
+}
+
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <h2>Správa recenzí</h2>
+    <a asp-area="Admin" asp-controller="Dashboard" asp-action="Index" class="btn btn-secondary">Zpět na přehled</a>
+</div>
+
+@if (TempData["SuccessMessage"] != null)
+{
+    <div class="alert alert-success">@TempData["SuccessMessage"]</div>
+}
+
+@if (!Model.Any())
+{
+    <div class="alert alert-info">Zatím nebyly přidány žádné recenze.</div>
+}
+else
+{
+    <div class="table-responsive">
+        <table class="table table-striped align-middle">
+            <thead>
+                <tr>
+                    <th>Datum</th>
+                    <th>Autor</th>
+                    <th>Hodnocení</th>
+                    <th>Komentář</th>
+                    <th class="text-end">Akce</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var item in Model)
+                {
+                    <tr>
+                        <td>@item.CreatedAt.ToString("dd.MM.yyyy HH:mm")</td>
+                        <td>@item.ReviewerName</td>
+                        <td class="text-warning fw-bold">
+                            @(new string('★', item.Rating))@(new string('☆', 5 - item.Rating)) (@item.Rating/5)
+                        </td>
+                        <td>@(string.IsNullOrWhiteSpace(item.Comment) ? "—" : item.Comment)</td>
+                        <td class="text-end text-nowrap">
+                            <a asp-action="Edit" asp-route-id="@item.Id" class="btn btn-sm btn-warning">Upravit</a>
+                            <form asp-action="Delete" asp-route-id="@item.Id" method="post" class="d-inline"
+                                  onsubmit="return confirm('Opravdu chcete tuto recenzi smazat?');">
+                                <button type="submit" class="btn btn-sm btn-danger">Smazat</button>
+                            </form>
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+}

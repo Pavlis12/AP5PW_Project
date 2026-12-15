@@ -1,8 +1,18 @@
 ﻿@{
-    ViewData["Title"] = "Home Page";
+    ViewData["Title"] = "Vítejte";
 }
 
-<div class="text-center">
-    <h1 class="display-4">Welcome</h1>
-    <p>Learn about <a href="https://learn.microsoft.com/aspnet/core">building Web apps with ASP.NET Core</a>.</p>
+<div class="p-5 mb-4 bg-light rounded-3 border text-center">
+    <div class="container-fluid py-4">
+        <h1 class="display-5 fw-bold">Vítejte v naší restauraci</h1>
+        <p class="fs-5 text-muted mb-4">
+            Prohlédněte si náš aktuální jídelní lístek, přečtěte si hodnocení hostů nebo si online rezervujte svůj oblíbený stůl.
+        </p>
+        <div class="d-flex justify-content-center gap-3 flex-wrap">
+            <a asp-controller="Menu" asp-action="Index" class="btn btn-outline-dark btn-lg">Jídelní lístek</a>
+            <a asp-controller="Reservations" asp-action="Create" class="btn btn-primary btn-lg">Rezervovat stůl</a>
+            <a asp-controller="Reviews" asp-action="Index" class="btn btn-outline-secondary btn-lg">Recenze hostů</a>
+        </div>
+    </div>
 </div>
+

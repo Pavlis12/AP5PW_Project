@@ -1,0 +1,52 @@
+﻿@model RestaurantApp.Web.Models.MenuPageViewModel
+
+@{
+    ViewData["Title"] = "Jídelní lístek";
+}
+
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h2>Jídelní lístek</h2>
+    @if (User.Identity?.IsAuthenticated == true)
+    {
+        <a asp-controller="Reservations" asp-action="Create" class="btn btn-primary">Rezervovat stůl</a>
+    }
+</div>
+
+@if (!Model.Categories.Any() && !Model.MenuItems.Any())
+{
+    <div class="alert alert-info">Jídelní lístek se právě připravuje.</div>
+}
+else
+{
+    @foreach (var category in Model.Categories)
+    {
+        var categoryItems = Model.MenuItems.Where(m => m.MenuCategoryId == category.Id).ToList();
+        if (categoryItems.Any())
+        {
+            <div class="card mb-4 shadow-sm">
+                <div class="card-header bg-dark text-white">
+                    <h4 class="mb-0">@category.Name</h4>
+                    @if (!string.IsNullOrWhiteSpace(category.Description))
+                    {
+                        <small class="text-light">@category.Description</small>
+                    }
+                </div>
+                <div class="list-group list-group-flush">
+                    @foreach (var item in categoryItems)
+                    {
+                        <div class="list-group-item d-flex justify-content-between align-items-start">
+                            <div class="me-3">
+                                <h5 class="mb-1">@item.Title</h5>
+                                @if (!string.IsNullOrWhiteSpace(item.Description))
+                                {
+                                    <p class="mb-0 text-muted">@item.Description</p>
+                                }
+                            </div>
+                            <span class="badge bg-success fs-6">@item.Price.ToString("C0")</span>
+                        </div>
+                    }
+                </div>
+            </div>
+        }
+    }
+}

@@ -1,6 +1,4 @@
-﻿using System;
-using System.Collections.Generic;
-using System.Text;
+﻿using Microsoft.AspNetCore.Identity;
 
 namespace RestaurantApp.Domain.Entities
 {
@@ -8,6 +6,7 @@ namespace RestaurantApp.Domain.Entities
     {
         public int Id { get; set; }
         public string? UserId { get; set; }
+        public IdentityUser? User { get; set; }
         public string CustomerName { get; set; } = string.Empty;
         public string CustomerEmail { get; set; } = string.Empty;
         public string? CustomerPhone { get; set; }
@@ -17,6 +16,5 @@ namespace RestaurantApp.Domain.Entities
         public ICollection<ReservationItem> PreorderedMeals { get; set; } = new List<ReservationItem>();
         public int RestaurantTableId { get; set; }
         public RestaurantTable RestaurantTable { get; set; } = null!;
-
     }
 }

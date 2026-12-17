@@ -22,6 +22,12 @@ namespace RestaurantApp.Infrastructure.Data
             base.OnModelCreating(modelBuilder);
 
             modelBuilder.Entity<MenuItem>().Property(m => m.Price).HasPrecision(18, 2);
+
+            modelBuilder.Entity<Reservation>()
+                .HasOne(r => r.User)
+                .WithMany()
+                .HasForeignKey(r => r.UserId)
+                .OnDelete(DeleteBehavior.SetNull);
         }
     }
 }

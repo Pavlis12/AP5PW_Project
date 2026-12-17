@@ -3,9 +3,9 @@ using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using RestaurantApp.Domain.Interfaces;
+using RestaurantApp.Infrastructure.Data;
 using RestaurantApp.Infrastructure.Repositories;
 using RestaurantApp.Infrastructure.Services;
-using RestaurantApp.Infrastructure.Data;
 
 namespace RestaurantApp.Infrastructure
 {
@@ -33,7 +33,7 @@ namespace RestaurantApp.Infrastructure
             });
 
             services.AddScoped(typeof(IRepository<>), typeof(Repository<>));
-            services.AddScoped<IUserService, UserService>();
+            services.AddScoped<IUserRepository, UserRepository>();
             services.AddScoped<IAuthService, AuthService>();
 
             return services;

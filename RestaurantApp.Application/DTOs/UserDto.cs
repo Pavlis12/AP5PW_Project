@@ -1,6 +1,6 @@
 ﻿using System.ComponentModel.DataAnnotations;
 
-namespace RestaurantApp.Domain.DTOs
+namespace RestaurantApp.Application.DTOs
 {
     public class UserDto
     {

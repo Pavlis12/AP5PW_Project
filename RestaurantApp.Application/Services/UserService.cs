@@ -1,27 +1,26 @@
-﻿using Microsoft.AspNetCore.Identity;
-using Microsoft.EntityFrameworkCore;
-using RestaurantApp.Domain.DTOs;
+﻿using RestaurantApp.Application.DTOs;
+using RestaurantApp.Application.Interfaces;
 using RestaurantApp.Domain.Interfaces;
 
-namespace RestaurantApp.Infrastructure.Services
+namespace RestaurantApp.Application.Services
 {
     public class UserService : IUserService
     {
-        private readonly UserManager<IdentityUser> _userManager;
+        private readonly IUserRepository _userRepository;
 
-        public UserService(UserManager<IdentityUser> userManager)
+        public UserService(IUserRepository userRepository)
         {
-            _userManager = userManager;
+            _userRepository = userRepository;
         }
 
         public async Task<IEnumerable<UserDto>> GetAllUsersAsync()
         {
-            var users = await _userManager.Users.ToListAsync();
+            var users = await _userRepository.GetAllAsync();
             var result = new List<UserDto>();
 
             foreach (var user in users)
             {
-                var roles = await _userManager.GetRolesAsync(user);
+                var roles = await _userRepository.GetRolesAsync(user);
                 result.Add(new UserDto
                 {
                     Id = user.Id,
@@ -36,10 +35,10 @@ namespace RestaurantApp.Infrastructure.Services
 
         public async Task<UserDto?> GetUserByIdAsync(string id)
         {
-            var user = await _userManager.FindByIdAsync(id);
+            var user = await _userRepository.GetByIdAsync(id);
             if (user == null) return null;
 
-            var roles = await _userManager.GetRolesAsync(user);
+            var roles = await _userRepository.GetRolesAsync(user);
             return new UserDto
             {
                 Id = user.Id,
@@ -51,32 +50,25 @@ namespace RestaurantApp.Infrastructure.Services
 
         public async Task<bool> UpdateUserAsync(UserDto userDto)
         {
-            var user = await _userManager.FindByIdAsync(userDto.Id);
+            var user = await _userRepository.GetByIdAsync(userDto.Id);
             if (user == null) return false;
 
             user.Email = userDto.Email;
             user.UserName = userDto.UserName;
 
-            var updateResult = await _userManager.UpdateAsync(user);
-            if (!updateResult.Succeeded) return false;
+            var updated = await _userRepository.UpdateAsync(user);
+            if (!updated) return false;
 
-            var currentRoles = await _userManager.GetRolesAsync(user);
-            if (!currentRoles.Contains(userDto.Role))
-            {
-                await _userManager.RemoveFromRolesAsync(user, currentRoles);
-                await _userManager.AddToRoleAsync(user, userDto.Role);
-            }
-
+            await _userRepository.ReplaceRoleAsync(user, userDto.Role);
             return true;
         }
 
         public async Task<bool> DeleteUserAsync(string id)
         {
-            var user = await _userManager.FindByIdAsync(id);
+            var user = await _userRepository.GetByIdAsync(id);
             if (user == null) return false;
 
-            var result = await _userManager.DeleteAsync(user);
-            return result.Succeeded;
+            return await _userRepository.DeleteAsync(user);
         }
     }
 }

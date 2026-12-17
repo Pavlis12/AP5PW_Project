@@ -1,6 +1,6 @@
-﻿using RestaurantApp.Domain.DTOs;
+﻿using RestaurantApp.Application.DTOs;
 
-namespace RestaurantApp.Domain.Interfaces
+namespace RestaurantApp.Application.Interfaces
 {
     public interface IUserService
     {

@@ -1,7 +1,9 @@
 using RestaurantApp.Application.Interfaces;
 using RestaurantApp.Application.Services;
 using RestaurantApp.Infrastructure;
+using RestaurantApp.Infrastructure.Services;
 using RestaurantApp.Web.Services;
+
 
 var builder = WebApplication.CreateBuilder(args);
 builder.Services.AddInfrastructure(builder.Configuration);
@@ -14,6 +16,7 @@ builder.Services.AddScoped<IMenuService, MenuService>();
 builder.Services.AddScoped<ITableService, TableService>();
 builder.Services.AddScoped<IReservationService, ReservationService>();
 builder.Services.AddScoped<IReviewService, ReviewService>();
+builder.Services.AddScoped<IUserService, UserService>();
 
 
 builder.Services.AddControllersWithViews();

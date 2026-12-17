@@ -7,23 +7,17 @@ namespace RestaurantApp.Application.Services
 {
     public class ReservationService : IReservationService
     {
-        private readonly IRepository<Reservation> _reservationRepository;
-        private readonly IRepository<RestaurantTable> _tableRepository;
-        private readonly IRepository<MenuItem> _menuItemRepository;
-        private readonly IRepository<ReservationItem> _reservationItemRepository;
+        private readonly IReservationRepository _reservationRepository;
+        private readonly IRestaurantTableRepository _tableRepository;
         private readonly ICurrentUserService _currentUserService;
 
         public ReservationService(
-            IRepository<Reservation> reservationRepository,
-            IRepository<RestaurantTable> tableRepository,
-            IRepository<MenuItem> menuItemRepository,
-            IRepository<ReservationItem> reservationItemRepository,
+            IReservationRepository reservationRepository,
+            IRestaurantTableRepository tableRepository,
             ICurrentUserService currentUserService)
         {
             _reservationRepository = reservationRepository;
             _tableRepository = tableRepository;
-            _menuItemRepository = menuItemRepository;
-            _reservationItemRepository = reservationItemRepository;
             _currentUserService = currentUserService;
         }
 
@@ -35,20 +29,14 @@ namespace RestaurantApp.Application.Services
                 return Enumerable.Empty<ReservationDto>();
             }
 
-            var allReservations = await _reservationRepository.GetAllAsync();
-            var myReservations = allReservations
-                .Where(r => r.UserId == userId)
-                .OrderByDescending(r => r.ReservationTime);
-
-            return await MapReservationsAsync(myReservations);
+            var myReservations = await _reservationRepository.GetByUserIdWithDetailsAsync(userId);
+            return MapReservations(myReservations);
         }
 
         public async Task<IEnumerable<ReservationDto>> GetAllReservationsAsync()
         {
-            var allReservations = await _reservationRepository.GetAllAsync();
-            var sorted = allReservations.OrderByDescending(r => r.ReservationTime);
-
-            return await MapReservationsAsync(sorted);
+            var sorted = await _reservationRepository.GetAllWithDetailsAsync();
+            return MapReservations(sorted);
         }
 
         public async Task<UpdateReservationDto?> GetReservationForEditAsync(int id)
@@ -93,10 +81,9 @@ namespace RestaurantApp.Application.Services
                 return (false, $"Vybraný stůl č. {table.TableNumber} má kapacitu pouze {table.Seats} míst.");
             }
 
-            var existingReservations = await _reservationRepository.GetAllAsync();
-            var isOccupied = existingReservations.Any(r =>
-                r.RestaurantTableId == dto.RestaurantTableId &&
-                Math.Abs((r.ReservationTime - dto.ReservationTime).TotalHours) < 2);
+            var isOccupied = await _reservationRepository.IsTableOccupiedAsync(
+                dto.RestaurantTableId,
+                dto.ReservationTime);
 
             if (isOccupied)
             {
@@ -148,11 +135,10 @@ namespace RestaurantApp.Application.Services
                 return (false, $"Vybraný stůl č. {table.TableNumber} má kapacitu pouze {table.Seats} míst.");
             }
 
-            var existingReservations = await _reservationRepository.GetAllAsync();
-            var isOccupied = existingReservations.Any(r =>
-                r.Id != dto.Id &&
-                r.RestaurantTableId == dto.RestaurantTableId &&
-                Math.Abs((r.ReservationTime - dto.ReservationTime).TotalHours) < 2);
+            var isOccupied = await _reservationRepository.IsTableOccupiedAsync(
+                dto.RestaurantTableId,
+                dto.ReservationTime,
+                excludeReservationId: dto.Id);
 
             if (isOccupied)
             {
@@ -202,37 +188,22 @@ namespace RestaurantApp.Application.Services
             }
         }
 
-        private async Task<IEnumerable<ReservationDto>> MapReservationsAsync(IEnumerable<Reservation> reservations)
+        private IEnumerable<ReservationDto> MapReservations(IEnumerable<Reservation> reservations)
         {
-            var tables = (await _tableRepository.GetAllAsync()).ToDictionary(t => t.Id);
-            var menuItems = (await _menuItemRepository.GetAllAsync()).ToDictionary(m => m.Id);
-            var allItems = await _reservationItemRepository.GetAllAsync();
-
-            return reservations.Select(r =>
+            return reservations.Select(r => new ReservationDto
             {
-                tables.TryGetValue(r.RestaurantTableId, out var table);
-                var meals = allItems
-                    .Where(i => i.ReservationId == r.Id)
-                    .Select(i =>
-                    {
-                        var mealName = menuItems.TryGetValue(i.MenuItemId, out var m) ? m.Title : "Neznámé jídlo";
-                        return $"{i.Quantity}× {mealName}";
-                    })
-                    .ToList();
-
-                return new ReservationDto
-                {
-                    Id = r.Id,
-                    CustomerName = r.CustomerName,
-                    CustomerEmail = r.CustomerEmail,
-                    CustomerPhone = r.CustomerPhone,
-                    ReservationTime = r.ReservationTime,
-                    NumberOfPeople = r.NumberOfPeople,
-                    Note = r.Note,
-                    TableNumber = table?.TableNumber ?? 0,
-                    TableLocation = table?.Location,
-                    PreorderedMeals = meals
-                };
+                Id = r.Id,
+                CustomerName = r.CustomerName,
+                CustomerEmail = r.CustomerEmail,
+                CustomerPhone = r.CustomerPhone,
+                ReservationTime = r.ReservationTime,
+                NumberOfPeople = r.NumberOfPeople,
+                Note = r.Note,
+                TableNumber = r.RestaurantTable?.TableNumber ?? 0,
+                TableLocation = r.RestaurantTable?.Location,
+                PreorderedMeals = r.PreorderedMeals
+                    .Select(i => $"{i.Quantity}× {i.MenuItem?.Title ?? "Neznámé jídlo"}")
+                    .ToList()
             }).ToList();
         }
     }

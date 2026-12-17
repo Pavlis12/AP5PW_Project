@@ -1,28 +1,25 @@
 ﻿using RestaurantApp.Application.Interfaces;
-using RestaurantApp.Domain.Interfaces;
 using RestaurantApp.Domain.Entities;
-
+using RestaurantApp.Domain.Interfaces;
 
 namespace RestaurantApp.Application.Services
 {
     public class MenuService : IMenuService
     {
-        private readonly IRepository<MenuItem> _repository;
-        private readonly IRepository<MenuCategory> _categoryRepository;
+        private readonly IMenuItemRepository _repository;
+        private readonly IMenuCategoryRepository _categoryRepository;
 
-        public MenuService(IRepository<MenuItem> repository, IRepository<MenuCategory> categoryRepository)
+        public MenuService(
+            IMenuItemRepository repository,
+            IMenuCategoryRepository categoryRepository)
         {
             _repository = repository;
             _categoryRepository = categoryRepository;
         }
-        public MenuService(IRepository<MenuItem> repository)
-        {
-            _repository = repository;
-        }
 
         public async Task<IEnumerable<MenuItem>> GetAllMenuItemsAsync()
         {
-            return await _repository.GetAllAsync();
+            return await _repository.GetAllWithCategoryAsync();
         }
 
         public async Task<MenuItem?> GetMenuItemByIdAsync(int id)
@@ -33,13 +30,13 @@ namespace RestaurantApp.Application.Services
         public async Task CreateMenuItemAsync(MenuItem menuItem)
         {
             await _repository.AddAsync(menuItem);
-            await _repository.SaveChangesAsync(); 
+            await _repository.SaveChangesAsync();
         }
 
         public async Task UpdateMenuItemAsync(MenuItem menuItem)
         {
-            _repository.Update(menuItem); 
-            await _repository.SaveChangesAsync(); 
+            _repository.Update(menuItem);
+            await _repository.SaveChangesAsync();
         }
 
         public async Task DeleteMenuItemAsync(int id)
@@ -48,9 +45,10 @@ namespace RestaurantApp.Application.Services
             if (item != null)
             {
                 _repository.Delete(item);
-                await _repository.SaveChangesAsync(); 
+                await _repository.SaveChangesAsync();
             }
         }
+
         public async Task<IEnumerable<MenuCategory>> GetAllCategoriesAsync()
         {
             return await _categoryRepository.GetAllAsync();
@@ -82,6 +80,5 @@ namespace RestaurantApp.Application.Services
                 await _categoryRepository.SaveChangesAsync();
             }
         }
-
     }
 }

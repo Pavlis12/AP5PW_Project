@@ -7,26 +7,24 @@ namespace RestaurantApp.Application.Services
 {
     public class ReviewService : IReviewService
     {
-        private readonly IRepository<Review> _reviewRepository;
+        private readonly IReviewRepository _reviewRepository;
 
-        public ReviewService(IRepository<Review> reviewRepository)
+        public ReviewService(IReviewRepository reviewRepository)
         {
             _reviewRepository = reviewRepository;
         }
 
         public async Task<IEnumerable<ReviewDto>> GetAllReviewsAsync()
         {
-            var reviews = await _reviewRepository.GetAllAsync();
-            return reviews
-                .OrderByDescending(r => r.CreatedAt)
-                .Select(r => new ReviewDto
-                {
-                    Id = r.Id,
-                    ReviewerName = r.ReviewerName,
-                    Rating = r.Rating,
-                    Comment = r.Comment,
-                    CreatedAt = r.CreatedAt
-                });
+            var reviews = await _reviewRepository.GetAllOrderedByDateAsync();
+            return reviews.Select(r => new ReviewDto
+            {
+                Id = r.Id,
+                ReviewerName = r.ReviewerName,
+                Rating = r.Rating,
+                Comment = r.Comment,
+                CreatedAt = r.CreatedAt
+            }).ToList();
         }
 
         public async Task<ReviewDto?> GetReviewByIdAsync(int id)

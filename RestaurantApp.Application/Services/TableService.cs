@@ -6,16 +6,16 @@ namespace RestaurantApp.Application.Services
 {
     public class TableService : ITableService
     {
-        private readonly IRepository<RestaurantTable> _repository;
+        private readonly IRestaurantTableRepository _repository;
 
-        public TableService(IRepository<RestaurantTable> repository)
+        public TableService(IRestaurantTableRepository repository)
         {
             _repository = repository;
         }
 
         public async Task<IEnumerable<RestaurantTable>> GetAllTablesAsync()
         {
-            return await _repository.GetAllAsync();
+            return await _repository.GetAllOrderedAsync();
         }
 
         public async Task<RestaurantTable?> GetTableByIdAsync(int id)
